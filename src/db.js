@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS files (
   replaced_by INTEGER REFERENCES files(id),
   UNIQUE (sha256, kind)
 );
+CREATE TABLE IF NOT EXISTS config (
+  chave TEXT PRIMARY KEY,
+  valor TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS reports (
   id SERIAL PRIMARY KEY,
   created_at TEXT NOT NULL,

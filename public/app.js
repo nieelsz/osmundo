@@ -121,8 +121,46 @@ async function enviarAudio(blob) {
 $('#ta-certo').onclick = () => { relacionadas = ''; substitui = ''; show('guardado'); };
 $('#de-novo').onclick = () => { substitui = ultimoAudio; show('audio'); };
 
+// ---------- Meus dados ----------
+const CAMPOS = ['relator_nome', 'relator_endereco', 'local_ocorrencia'];
+let depoisDosDados = null; // quando veio do "Gerar PDF", gera o relatório ao guardar
+
+async function abrirDados(aviso) {
+  ocupado('Abrindo…');
+  try {
+    const d = await api('/api/dados');
+    CAMPOS.forEach((c) => { $('#' + c).value = d[c]; });
+    $('#dados-aviso').hidden = !aviso;
+    show('dados');
+    return d;
+  } finally { livre(); }
+}
+$('#ir-dados').onclick = () => { depoisDosDados = null; abrirDados(false).catch((e) => erro(e.message)); };
+
+$('#form-dados').onsubmit = async (e) => {
+  e.preventDefault();
+  ocupado('Guardando…');
+  try {
+    await api('/api/dados', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(CAMPOS.map((c) => [c, $('#' + c).value]))),
+    });
+    livre();
+    if (depoisDosDados) { const f = depoisDosDados; depoisDosDados = null; return f(); }
+    show('guardado');
+  } catch (err) { erro(err.message); } finally { livre(); }
+};
+
 // ---------- PDF ----------
 $('#ir-pdf').onclick = async () => {
+  try {
+    const d = await api('/api/dados');
+    if (CAMPOS.some((c) => !d[c])) { depoisDosDados = gerarPdf; await abrirDados(true); return; }
+  } catch (err) { return erro(err.message); }
+  gerarPdf();
+};
+
+async function gerarPdf() {
   show('pdf');
   $('#pdf-pronto').hidden = true;
   ocupado('Preparando o relatório. Pode levar um minuto…');
@@ -137,6 +175,6 @@ $('#ir-pdf').onclick = async () => {
     $('#whats').onclick = () => navigator.share({ files: [arquivo], title: 'Relatório de ocorrências' }).catch(() => {});
     $('#pdf-pronto').hidden = false;
   } catch (err) { erro(err.message); } finally { livre(); }
-};
+}
 
 atualizarContador();

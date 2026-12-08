@@ -91,6 +91,17 @@ test('banco recusa apagar ou alterar prova', async () => {
   await qq('SELECT 1'); // deixa uma conexão boa para o próximo teste
 });
 
+test('meus dados: guarda, devolve e recusa formato errado', async () => {
+  const h = { Cookie: cookie, 'Content-Type': 'application/json' };
+  const dados = { relator_nome: ' Fulano de Tal ', relator_endereco: 'Rua A, 1', local_ocorrencia: 'Calçada da Rua B, 2' };
+  const r = await post('/api/dados', JSON.stringify(dados), h);
+  assert.strictEqual(r.status, 200);
+  assert.strictEqual((await r.json()).relator_nome, 'Fulano de Tal');
+  const lido = await (await fetch(`${base}/api/dados`, { headers: { Cookie: cookie } })).json();
+  assert.strictEqual(lido.local_ocorrencia, 'Calçada da Rua B, 2');
+  assert.strictEqual((await post('/api/dados', JSON.stringify({ relator_nome: 1 }), h)).status, 400);
+});
+
 test('mesma foto enviada de novo não duplica', async () => {
   const fd = new FormData();
   fd.append('fotos', new Blob([PNG], { type: 'image/png' }), 'de-novo.png');

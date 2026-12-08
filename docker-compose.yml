@@ -8,9 +8,6 @@ services:
       - DATABASE_URL=${DATABASE_URL}
       - GROQ_API_KEY=${GROQ_API_KEY}
       - GROQ_TEXT_MODEL=${GROQ_TEXT_MODEL:-openai/gpt-oss-120b}
-      - RELATOR_NOME=${RELATOR_NOME}
-      - RELATOR_ENDERECO=${RELATOR_ENDERECO}
-      - LOCAL_OCORRENCIA=${LOCAL_OCORRENCIA}
     volumes:
       - cofre-data:/data
     expose:

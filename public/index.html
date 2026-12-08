@@ -21,6 +21,23 @@
     <button class="botao verde" id="ir-audio">🎤 Gravar áudio</button>
     <button class="botao escuro" id="ir-pdf">📄 Gerar PDF</button>
     <p id="contador" class="contador">Guardado até agora: …</p>
+    <button class="botao cinza" id="ir-dados">✏️ Meus dados</button>
+    <p class="erro" role="alert" hidden></p>
+  </section>
+
+  <section id="dados" hidden>
+    <h1>Meus dados</h1>
+    <p id="dados-aviso" class="dica" hidden>Antes do relatório, preencha seus dados.</p>
+    <form id="form-dados">
+      <label for="relator_nome">Seu nome completo</label>
+      <input id="relator_nome" name="relator_nome" autocomplete="name" maxlength="300" required>
+      <label for="relator_endereco">Seu endereço</label>
+      <input id="relator_endereco" name="relator_endereco" autocomplete="street-address" maxlength="300" required>
+      <label for="local_ocorrencia">Onde fica a calçada (rua, número, bairro)</label>
+      <input id="local_ocorrencia" name="local_ocorrencia" maxlength="300" required>
+      <button class="botao verde" type="submit">💾 Guardar</button>
+    </form>
+    <button class="botao cinza voltar">Voltar ao início</button>
     <p class="erro" role="alert" hidden></p>
   </section>
 

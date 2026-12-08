@@ -28,7 +28,6 @@ Abra http://localhost:3000 (o cookie `secure` funciona em `localhost`).
    | `SESSION_SECRET` | texto aleatório longo (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). Trocar desloga todo mundo |
    | `GROQ_API_KEY` | chave em console.groq.com |
    | `GROQ_TEXT_MODEL` | opcional; padrão `openai/gpt-oss-120b` |
-   | `RELATOR_NOME`, `RELATOR_ENDERECO`, `LOCAL_OCORRENCIA` | aparecem no PDF |
 3. **Rede**: se o app usar o build pack Docker Compose, ative **Connect To Predefined Network**, senão ele não enxerga o Postgres.
 4. **Volume**: o compose já cria o volume `cofre-data` montado em `/data`. Se usar só o Dockerfile, adicione em *Storages* um volume persistente com destino `/data`. **Sem volume, tudo some no próximo deploy.**
 5. **Domínio**: em *Domains*, ponha `https://provas.seudominio.com.br` com porta `3000` (no compose: `https://provas.seudominio.com.br:3000`). Crie o registro DNS A apontando para a VPS. O Coolify emite o HTTPS; **o app exige HTTPS** (cookie `secure`).
@@ -36,6 +35,7 @@ Abra http://localhost:3000 (o cookie `secure` funciona em `localhost`).
 
 ## Como funciona
 
+- Nome, endereço do relator e local da calçada são preenchidos no próprio app, em **Meus dados** (o app pede antes do primeiro PDF).
 - Cada arquivo é gravado exatamente como chegou, com SHA-256, data/hora de recebimento (America/Fortaleza) e data EXIF da foto. Tipo conferido pelos bytes do arquivo (só imagem e áudio, até 25 MB).
 - Não há botão de excluir; o banco também recusa `DELETE`, `TRUNCATE` e mudança de hash (triggers). "Gravar de novo" **não apaga** o áudio anterior: ele fica marcado como regravado e aparece no PDF só nos anexos e nas transcrições.
 - Foto repetida (mesmo hash) não é guardada duas vezes.

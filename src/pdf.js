@@ -10,8 +10,7 @@ const br = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(0, 10).split('-'
 const brDateTime = (iso) => `${br(iso)} ${iso.slice(11, 16)}`;
 
 // Template fixo do relatório. Só os dados variam.
-function reportHtml({ report, fotos, audios, generatedAt }) {
-  const env = process.env;
+function reportHtml({ report, fotos, audios, generatedAt, dados }) {
   const fotoN = new Map(fotos.map((f, i) => [f.id, pad(i + 1)]));
   const audioN = new Map(audios.map((a, i) => [a.id, pad(i + 1)]));
   const datas = report.ocorrencias.map((o) => o.data).filter((d) => d !== NI).sort();
@@ -64,11 +63,11 @@ function reportHtml({ report, fotos, audios, generatedAt }) {
     .assinatura { margin-top: 40pt; break-inside: avoid; } .linha { border-top: 1px solid #000; width: 80mm; margin-top: 40pt; padding-top: 2pt; }
   </style></head><body>
     <h1>Relatório de ocorrências</h1>
-    <p>Local: ${esc(env.LOCAL_OCORRENCIA)} · Gerado em ${esc(brDateTime(generatedAt))}</p>
+    <p>Local: ${esc(dados.local_ocorrencia || NI)} · Gerado em ${esc(brDateTime(generatedAt))}</p>
 
     <h2>1. Dados</h2>
-    <p><b>Relator:</b> ${esc(env.RELATOR_NOME || NI)}<br><b>Endereço do relator:</b> ${esc(env.RELATOR_ENDERECO || NI)}<br>
-    <b>Local das ocorrências:</b> ${esc(env.LOCAL_OCORRENCIA || NI)}<br><b>Período:</b> ${esc(periodo)}<br>
+    <p><b>Relator:</b> ${esc(dados.relator_nome || NI)}<br><b>Endereço do relator:</b> ${esc(dados.relator_endereco || NI)}<br>
+    <b>Local das ocorrências:</b> ${esc(dados.local_ocorrencia || NI)}<br><b>Período:</b> ${esc(periodo)}<br>
     <b>Arquivos:</b> ${fotos.length} foto(s) e ${audios.length} áudio(s)</p>
 
     <h2>2. Resumo</h2>
@@ -93,13 +92,13 @@ function reportHtml({ report, fotos, audios, generatedAt }) {
     <p>Declaro que as fotos e os áudios listados neste relatório foram produzidos ou fornecidos por mim e que os relatos correspondem ao que presenciei ou tomei conhecimento.</p>
     <div class="assinatura">
       <p>Local e data: ______________________________________</p>
-      <div class="linha">${esc(env.RELATOR_NOME || 'Relator')}</div>
+      <div class="linha">${esc(dados.relator_nome || 'Relator')}</div>
     </div>
   </body></html>`;
 }
 
-async function buildReportPdf({ report, fotos, audios, generatedAt }) {
-  const html = reportHtml({ report, fotos, audios, generatedAt });
+async function buildReportPdf({ report, fotos, audios, generatedAt, dados }) {
+  const html = reportHtml({ report, fotos, audios, generatedAt, dados });
   const byId = new Map(fotos.map((f) => [f.id, f]));
   const browser = await puppeteer.launch({
     executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
@@ -132,7 +131,7 @@ async function buildReportPdf({ report, fotos, audios, generatedAt }) {
         await img.decode().catch(() => {});
       }
     });
-    const local = esc(process.env.LOCAL_OCORRENCIA || '');
+    const local = esc(dados.local_ocorrencia || '');
     return Buffer.from(await page.pdf({
       format: 'A4', printBackground: true, displayHeaderFooter: true,
       headerTemplate: `<div style="font-size:8px;width:100%;margin:0 15mm;display:flex;justify-content:space-between;color:#444;font-family:sans-serif">

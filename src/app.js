@@ -76,6 +76,22 @@ app.post('/api/fotos', upload.array('fotos', 20), async (req, res) => {
   res.json(out.map((r) => ({ id: r.id, sha256: r.sha256, duplicada: r.duplicada })));
 });
 
+// Dados do relator: o tio preenche na tela "Meus dados"; vão para o PDF.
+const CAMPOS = ['relator_nome', 'relator_endereco', 'local_ocorrencia'];
+async function getDados() {
+  const { rows } = await q('SELECT chave, valor FROM config WHERE chave = ANY($1)', [CAMPOS]);
+  return Object.fromEntries(CAMPOS.map((c) => [c, rows.find((r) => r.chave === c)?.valor ?? '']));
+}
+app.get('/api/dados', async (req, res) => res.json(await getDados()));
+app.post('/api/dados', async (req, res) => {
+  const body = req.body || {};
+  if (CAMPOS.some((c) => typeof body[c] !== 'string' || body[c].length > 300)) throw httpError(400, 'Dados inválidos.');
+  for (const c of CAMPOS) {
+    await q('INSERT INTO config (chave, valor) VALUES ($1, $2) ON CONFLICT (chave) DO UPDATE SET valor = EXCLUDED.valor', [c, body[c].trim()]);
+  }
+  res.json(await getDados());
+});
+
 async function transcribeRow(row) {
   try {
     const text = await groq.transcribe(row);
@@ -119,7 +135,7 @@ app.post('/api/relatorios', async (req, res) => {
     throw httpError(502, 'Não consegui montar o relatório agora. Tente de novo daqui a pouco.');
   }
   const generatedAt = nowFortaleza();
-  const pdf = await buildReportPdf({ report, fotos, audios, generatedAt });
+  const pdf = await buildReportPdf({ report, fotos, audios, generatedAt, dados: await getDados() });
   const filename = `relatorio-${generatedAt.slice(0, 19).replace(/[T:]/g, '-')}.pdf`;
   fs.writeFileSync(path.join(DATA_DIR, 'reports', filename), pdf, { flag: 'wx' });
   fs.writeFileSync(path.join(DATA_DIR, 'reports', filename.replace('.pdf', '.json')), JSON.stringify(report, null, 2), { flag: 'wx' });
