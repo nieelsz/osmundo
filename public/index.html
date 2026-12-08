@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cofre de Provas</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <meta name="theme-color" content="#0b3d91">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <section id="inicio">
+    <h1>Cofre de Provas</h1>
+    <label class="botao azul">📷 Mandar foto
+      <input id="input-foto" type="file" accept="image/*" multiple hidden>
+    </label>
+    <button class="botao verde" id="ir-audio">🎤 Gravar áudio</button>
+    <button class="botao escuro" id="ir-pdf">📄 Gerar PDF</button>
+    <p id="contador" class="contador">Guardado até agora: …</p>
+    <p class="erro" role="alert" hidden></p>
+  </section>
+
+  <section id="foto-ok" hidden>
+    <h1 class="ok" id="foto-msg">✅ Guardado!</h1>
+    <div id="miniaturas" class="miniaturas"></div>
+    <p>Quer dizer algo sobre essa foto?</p>
+    <button class="botao verde" id="falar-foto">🎤 Gravar um recado</button>
+    <button class="botao cinza voltar">Voltar ao início</button>
+    <p class="erro" role="alert" hidden></p>
+  </section>
+
+  <section id="audio" hidden>
+    <h1>Gravar áudio</h1>
+    <p class="dica">Conte o que aconteceu: quando, onde e quem caiu.</p>
+    <button id="gravar" class="redondo" aria-label="Começar a gravar">🎤</button>
+    <p id="estado" class="estado">Toque no botão para começar</p>
+    <p id="cronometro" class="cronometro">0:00</p>
+    <button class="botao cinza voltar">Voltar ao início</button>
+    <p class="erro" role="alert" hidden></p>
+  </section>
+
+  <section id="confirma" hidden>
+    <h1>Foi isso que eu entendi:</h1>
+    <p id="transcricao" class="transcricao"></p>
+    <button class="botao verde" id="ta-certo">👍 Tá certo</button>
+    <button class="botao cinza" id="de-novo">🔁 Gravar de novo</button>
+    <p class="erro" role="alert" hidden></p>
+  </section>
+
+  <section id="guardado" hidden>
+    <h1 class="ok grande">✅ Guardado!</h1>
+    <p>Pode ficar tranquilo, está tudo salvo.</p>
+    <button class="botao azul voltar">Voltar ao início</button>
+  </section>
+
+  <section id="pdf" hidden>
+    <h1>Relatório</h1>
+    <div id="pdf-pronto" hidden>
+      <p class="ok">✅ O relatório está pronto!</p>
+      <a class="botao azul" id="baixar">⬇️ Baixar PDF</a>
+      <button class="botao verde" id="whats" hidden>Mandar pro WhatsApp</button>
+    </div>
+    <p class="erro" role="alert" hidden></p>
+    <button class="botao cinza voltar">Voltar ao início</button>
+  </section>
+</main>
+<div id="espera" class="espera" hidden><p id="espera-msg">Aguarde…</p></div>
+</body>
+</html>
