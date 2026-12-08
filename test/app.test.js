@@ -47,8 +47,8 @@ test('POST de outra origem é recusado', async () => {
   assert.strictEqual(r.status, 403);
 });
 
-test('login certo cria cookie de sessão seguro', async () => {
-  const r = await post('/api/entrar', JSON.stringify({ senha: 'senha-teste' }), { 'Content-Type': 'application/json' });
+test('login certo cria cookie de sessão seguro (HTTPS pelo proxy)', async () => {
+  const r = await post('/api/entrar', JSON.stringify({ senha: 'senha-teste' }), { 'Content-Type': 'application/json', 'X-Forwarded-Proto': 'https' });
   assert.strictEqual(r.status, 200);
   const sc = r.headers.get('set-cookie');
   assert.match(sc, /HttpOnly/); assert.match(sc, /Secure/); assert.match(sc, /SameSite=Lax/);

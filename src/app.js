@@ -48,7 +48,8 @@ app.post('/api/entrar', (req, res) => {
   }
   failures.delete(req.ip);
   const exp = String(now + ONE_YEAR);
-  res.cookie('sessao', `${exp}.${sign(exp)}`, { httpOnly: true, secure: true, sameSite: 'lax', maxAge: ONE_YEAR });
+  // secure sempre que o acesso for HTTPS; em http (ex.: domínio sslip de teste) o login ainda funciona
+  res.cookie('sessao', `${exp}.${sign(exp)}`, { httpOnly: true, secure: req.secure, sameSite: 'lax', maxAge: ONE_YEAR });
   res.json({ ok: true });
 });
 
