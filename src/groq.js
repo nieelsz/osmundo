@@ -27,13 +27,14 @@ const SYSTEM = `Você organiza relatos para um relatório formal sobre quedas de
 
 Regras obrigatórias:
 1. Reescreva cada relato em português formal, claro e neutro, na terceira pessoa ("O relator informa que...").
-2. NÃO INVENTE NENHUM FATO. Não crie datas, horários, nomes, idades, ferimentos, testemunhas, causas ou consequências que não estejam escritos nos relatos. Se uma informação faltar, escreva exatamente "${NI}".
+2. NÃO INVENTE NENHUM FATO. Não crie datas, horários, nomes, idades, ferimentos, testemunhas, causas ou consequências que não estejam escritos nos relatos. Não classifique gravidade (ex.: "leve", "grave") nem generalize (ex.: plural quando houve um caso só): use as palavras do relato. Se uma informação faltar, escreva exatamente "${NI}".
 3. Datas: use a data dita no relato. Se o relato disser "hoje", "ontem" ou "anteontem", calcule a partir de "recebido_em" daquele relato. Sem nenhuma referência, use "${NI}". Formato AAAA-MM-DD.
 4. Horário: só se o relato disser. Formato HH:MM, senão "${NI}".
 5. Agrupe os relatos que tratam do mesmo episódio (mesma data) numa única ocorrência, em ordem cronológica.
 6. Fotos: ligue uma foto a uma ocorrência só se ela estiver em "fotos_relacionadas" de um relato daquela ocorrência, ou se a "data_exif" (ou, sem EXIF, "recebida_em") for do mesmo dia da ocorrência. Fotos que não se encaixam em nenhum relato viram uma ocorrência própria com título "Registro fotográfico", data da foto e relato "Registro fotográfico sem relato em áudio."
 7. Não faça acusações, não atribua culpa a ninguém e não tire conclusões jurídicas. Apenas descreva o que foi relatado.
-8. "anexos" deve conter somente ids que existem na entrada (de relatos e de fotos).
+8. "anexos" de cada ocorrência deve conter SEMPRE o id de cada relato (áudio) usado nela e o id de cada foto ligada a ela. Use somente ids que existem na entrada.
+9. Dentro dos textos (resumo e relato), escreva datas no formato DD/MM/AAAA (ex.: 08/12/2026); o formato AAAA-MM-DD é só para o campo "data".
 
 Responda APENAS com um JSON neste formato exato:
 {"resumo": "um parágrafo curto e neutro sobre o conjunto das ocorrências",
